@@ -238,6 +238,27 @@ const PrimarySections: PresetSection[] = [
 				},
 			},
 			{
+				id: 'playlistLoad',
+				name: 'Load',
+				presets: {
+					loadPrevious: button({
+						name: 'Load Previous Cue',
+						lines: ['Load', 'Previous'],
+						down: [{ actionId: 'loadPrevCue', options: {} }],
+					}),
+					loadNext: button({
+						name: 'Load Next Cue',
+						lines: ['Load', 'Next'],
+						down: [{ actionId: 'loadNextCue', options: {} }],
+					}),
+					loadSelected: button({
+						name: 'Load Selected Cue',
+						lines: ['Load', 'Selected'],
+						down: [{ actionId: 'loadSelectedCue', options: {} }],
+					}),
+				},
+			},
+			{
 				id: 'playlistPlayhead',
 				name: 'Playhead',
 				presets: {
