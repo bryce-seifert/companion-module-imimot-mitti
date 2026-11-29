@@ -38,6 +38,9 @@ const StandardVariables = {
 	currentCueTransition: { name: 'Transition status for current cue' },
 	currentCueGoto: { name: 'Goto status for current cue' },
 	currentCuePlaybackSpeed: { name: 'Current playback speed for current cue' },
+	currentCuePreservePitch: { name: 'Preserve Pitch status for current cue' },
+	currentCueFlipH: { name: 'Flip Horizontally status for current cue' },
+	currentCueFlipV: { name: 'Flip Vertically status for current cue' },
 	video_outputs: { name: 'Current status of video outputs' },
 	audio_outputs: { name: 'Current status of audio outputs' },
 } satisfies Record<string, { name: string }>

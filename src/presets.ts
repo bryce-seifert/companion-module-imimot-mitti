@@ -48,6 +48,9 @@ const CurrentCueStatusVariables = new Map<string, string>([
 	['cueFadeOutStatus', 'currentCueFadeOut'],
 	['cueLoopStatus', 'currentCueLoop'],
 	['cueTransitionStatus', 'currentCueTransition'],
+	['cuePreservePitchStatus', 'currentCuePreservePitch'],
+	['cueFlipHStatus', 'currentCueFlipH'],
+	['cueFlipVStatus', 'currentCueFlipV'],
 ])
 
 function settingButtons({
@@ -485,6 +488,15 @@ const PrimarySections: PresetSection[] = [
 						rotateLeft: [{ actionId: 'adjustPlaybackSpeed', options: { value: -5 } }],
 						rotateRight: [{ actionId: 'adjustPlaybackSpeed', options: { value: 5 } }],
 					}),
+					...settingButtons({
+						ids: { toggle: 'togglePreservePitch', on: 'preservePitchOn', off: 'preservePitchOff' },
+						name: 'Preserve Pitch',
+						subject: ['Preserve Pitch'],
+						action: 'cuePreservePitch',
+						forCurrentCue: true,
+						state: currentCueIsOn('cuePreservePitchStatus'),
+						statusOnly: true,
+					}),
 				},
 			},
 			{
@@ -557,6 +569,30 @@ const PrimarySections: PresetSection[] = [
 				},
 			},
 			{
+				id: 'currentCueImage',
+				name: 'Image',
+				presets: {
+					...settingButtons({
+						ids: { toggle: 'toggleFlipH', on: 'flipHOn', off: 'flipHOff' },
+						name: 'Flip Horizontally',
+						subject: ['Flip H'],
+						action: 'cueFlipH',
+						forCurrentCue: true,
+						state: currentCueIsOn('cueFlipHStatus'),
+						statusOnly: true,
+					}),
+					...settingButtons({
+						ids: { toggle: 'toggleFlipV', on: 'flipVOn', off: 'flipVOff' },
+						name: 'Flip Vertically',
+						subject: ['Flip V'],
+						action: 'cueFlipV',
+						forCurrentCue: true,
+						state: currentCueIsOn('cueFlipVStatus'),
+						statusOnly: true,
+					}),
+				},
+			},
+			{
 				id: 'currentInOut',
 				name: 'In / Out',
 				presets: {
@@ -617,6 +653,14 @@ const ConfigureCueTargetGroup: PresetGroup = {
 		selectCue: cueTargetButton('Select Cue by ID', 'Select by ID', {
 			actionId: 'select_cue',
 			options: { cuenumber: cueTarget },
+		}),
+		loadCue: cueTargetButton('Load Cue by ID', 'Load by ID', {
+			actionId: 'loadCueID',
+			options: { cuenumber: cueTarget, forceCut: false },
+		}),
+		loadCueName: cueTargetButton('Load Cue by Name', 'Load by Name', {
+			actionId: 'loadCueName',
+			options: { forceCut: false, string: cueTarget },
 		}),
 	},
 }

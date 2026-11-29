@@ -62,6 +62,21 @@ const CueToggleFeedbacks = {
 		description: 'Change style if goto after end is enabled on a cue',
 		field: 'toggleGoto',
 	},
+	cuePreservePitchStatus: {
+		name: 'Preserve Pitch Enabled',
+		description: 'Change style if preserve pitch is enabled on a cue. Requires Mitti 3.0.0',
+		field: 'preservePitch',
+	},
+	cueFlipHStatus: {
+		name: 'Flipped Horizontally',
+		description: 'Change style if a cue is flipped horizontally. Requires Mitti 3.0.0',
+		field: 'flipH',
+	},
+	cueFlipVStatus: {
+		name: 'Flipped Vertically',
+		description: 'Change style if a cue is flipped vertically. Requires Mitti 3.0.0',
+		field: 'flipV',
+	},
 } as const satisfies Record<string, FeedbackText & { field: string }>
 
 export type CueToggleFeedbackId = keyof typeof CueToggleFeedbacks
@@ -164,6 +179,9 @@ const FeedbackGroups: DefinitionGroups<FeedbackId> = [
 			'cueGotoStatus',
 			'cuePauseAtBeginningStatus',
 			'cuePauseAtEndStatus',
+			'cuePreservePitchStatus',
+			'cueFlipHStatus',
+			'cueFlipVStatus',
 		],
 	],
 	['Playhead', ['inFromPlayheadEnabled', 'outFromPlayheadEnabled']],

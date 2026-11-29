@@ -61,6 +61,9 @@ const CurrentCueToggleVariables = new Map<string, keyof VariablesSchema>([
 	['toggleLoop', 'currentCueLoop'],
 	['toggleTransition', 'currentCueTransition'],
 	['toggleGoto', 'currentCueGoto'],
+	['preservePitch', 'currentCuePreservePitch'],
+	['flipH', 'currentCueFlipH'],
+	['flipV', 'currentCueFlipV'],
 ])
 
 // Mitti sends '-' when there is no cue to report
