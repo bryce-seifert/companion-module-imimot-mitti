@@ -27,16 +27,9 @@ const SimpleActions = {
 	stop: { name: 'Pause', command: 'stop' },
 	panic: { name: 'Panic', command: 'panic' },
 	rewind: { name: 'Rewind', command: 'rewind' },
-	jump_prev: { name: 'Jump to Previous Cue', command: 'jumpToPrevCue' },
-	jump_next: { name: 'Jump to Next Cue', command: 'jumpToNextCue' },
-	jump_selected: { name: 'Jump to Selected Cue', command: 'jumpToSelectedCue' },
 	select_prev: { name: 'Select Previous Cue', command: 'selectPrevCue' },
 	select_next: { name: 'Select Next Cue', command: 'selectNextCue' },
 	resendOSCFeedback: { name: 'Resend OSC Feedback', command: 'resendOSCFeedback' },
-	// Mitti has no master command to load these, so they use the cue-level load
-	loadSelectedCue: { name: 'Load Selected Cue', description: 'Requires Mitti 3.0.0', command: 'selected/load' },
-	loadNextCue: { name: 'Load Next Cue', description: 'Requires Mitti 3.0.0', command: 'next/load' },
-	loadPrevCue: { name: 'Load Previous Cue', description: 'Requires Mitti 3.0.0', command: 'previous/load' },
 	setInFromPlayhead: {
 		name: 'Set In from Playhead',
 		description: 'Requires Mitti 2.8.7',
@@ -49,9 +42,54 @@ const SimpleActions = {
 	},
 } as const satisfies Record<string, CommandAction>
 
+interface ForceCutAction extends CommandAction {
+	forceCutCommand: string
+}
+
+// Actions with only a Force Cut option, which sends `forceCutCommand` instead of `command`
+const ForceCutActions = {
+	play_select: { name: 'Play Selected Cue', command: 'playSelectedCue', forceCutCommand: 'playSelectedCueForceCut' },
+	// Mitti has no master command to load, or to jump with a force cut, so these use the cue-level ones
+	loadSelectedCue: {
+		name: 'Load Selected Cue',
+		description: 'Requires Mitti 3.0.0',
+		command: 'selected/load',
+		forceCutCommand: 'selected/loadForceCut',
+	},
+	loadNextCue: {
+		name: 'Load Next Cue',
+		description: 'Requires Mitti 3.0.0',
+		command: 'next/load',
+		forceCutCommand: 'next/loadForceCut',
+	},
+	loadPrevCue: {
+		name: 'Load Previous Cue',
+		description: 'Requires Mitti 3.0.0',
+		command: 'previous/load',
+		forceCutCommand: 'previous/loadForceCut',
+	},
+	jump_prev: {
+		name: 'Jump to Previous Cue',
+		description: 'Force Cut requires Mitti 3.0.0',
+		command: 'jumpToPrevCue',
+		forceCutCommand: 'previous/jumpForceCut',
+	},
+	jump_next: {
+		name: 'Jump to Next Cue',
+		description: 'Force Cut requires Mitti 3.0.0',
+		command: 'jumpToNextCue',
+		forceCutCommand: 'next/jumpForceCut',
+	},
+	jump_selected: {
+		name: 'Jump to Selected Cue',
+		description: 'Force Cut requires Mitti 3.0.0',
+		command: 'jumpToSelectedCue',
+		forceCutCommand: 'selected/jumpForceCut',
+	},
+} as const satisfies Record<string, ForceCutAction>
+
 // Actions that send `<cue>/<command>` for the chosen cue
 const CueActions = {
-	jump_cue: { name: 'Jump to Cue', command: 'jump' },
 	select_cue: { name: 'Select Cue', command: 'select' },
 } as const satisfies Record<string, CommandAction>
 
@@ -103,6 +141,12 @@ const StateActions = {
 		name: 'Audio Outputs',
 		description: 'Requires Mitti 2.8.9',
 		commands: { toggle: 'toggleAudio', on: 'unmuteAudio', off: 'muteAudio' },
+		labels: Mute,
+	},
+	audioCountdown: {
+		name: 'Audio Countdown',
+		description: 'Requires Mitti 3.0.0',
+		commands: { toggle: 'toggleAudioCountdown', on: 'unmuteAudioCountdown', off: 'muteAudioCountdown' },
 		labels: Mute,
 	},
 	fullscreen: {
@@ -185,7 +229,9 @@ export type ActionsSchema = { [K in keyof typeof SimpleActions]: { options: NoOp
 } & {
 	[K in keyof typeof StateActions]: { options: StateOptions }
 } & { [K in keyof typeof CueValueActions]: { options: CueOptions & { value: number } } } & {
-	play_select: { options: ForceCutOptions }
+	[K in keyof typeof ForceCutActions]: { options: ForceCutOptions }
+} & {
+	jump_cue: { options: CueOptions & ForceCutOptions }
 	jumpCueName: { options: { string: string } }
 	play_cue: { options: CueOptions & ForceCutOptions }
 	playCueIndex: { options: { index: number } & ForceCutOptions }
@@ -266,7 +312,7 @@ const ActionGroups: DefinitionGroups<ActionId> = [
 		],
 	],
 	['Playlist', ['playlistLoop', 'playlistTransition']],
-	['Outputs', ['videoOutputs', 'audioOutputs', 'fullscreen', 'mainFader']],
+	['Outputs', ['videoOutputs', 'audioOutputs', 'audioCountdown', 'fullscreen', 'mainFader']],
 	['Utility', ['resendOSCFeedback']],
 ]
 
@@ -357,6 +403,13 @@ export function getActions(self: MittiInstance): CompanionActionDefinitions<Acti
 					self.api.sendCommand(command)
 				},
 			})),
+			...mapActions(ForceCutActions, ({ command, forceCutCommand, ...definition }: ForceCutAction) => ({
+				...definition,
+				options: [forceCutOption],
+				callback: (action) => {
+					self.api.sendCommand(action.options.forceCut ? forceCutCommand : command)
+				},
+			})),
 			...mapActions(CueActions, ({ command, ...definition }) => ({
 				...definition,
 				options: [cueOption],
@@ -406,15 +459,14 @@ export function getActions(self: MittiInstance): CompanionActionDefinitions<Acti
 					self.api.requestStateRefresh()
 				},
 			})),
-			play_select: {
-				name: 'Play Selected Cue',
-				options: [forceCutOption],
+			jump_cue: {
+				name: 'Jump to Cue',
+				description: 'Force Cut requires Mitti 3.0.0',
+				options: [cueOption, forceCutOption],
 				callback: (action) => {
-					if (action.options.forceCut) {
-						self.api.sendCommand('playSelectedCueForceCut')
-					} else {
-						self.api.sendCommand('playSelectedCue')
-					}
+					const cueID = conformCueID(action.options.cuenumber)
+					if (!cueID) return
+					self.api.sendCommand(`${cueID}/${action.options.forceCut ? 'jumpForceCut' : 'jump'}`)
 				},
 			},
 			jumpCueName: {
@@ -519,7 +571,7 @@ export function getActions(self: MittiInstance): CompanionActionDefinitions<Acti
 				callback: (action) => {
 					const cueID = conformCueID(action.options.cuenumber)
 					if (!cueID) return
-					self.api.sendValue(action.options.forceCut ? 'loadCueWithCueIDForceCut' : 'loadCueWithCueID', cueID, 's')
+					self.api.sendCommand(`${cueID}/${action.options.forceCut ? 'loadForceCut' : 'load'}`)
 				},
 			},
 			loadCueName: {

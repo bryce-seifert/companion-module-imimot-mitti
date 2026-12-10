@@ -8,7 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Actions: Load Cue by Number / ID and Load Cue by Name, and Load Selected / Next / Previous Cue (Mitti 3.0.0)
+- Actions: Load Cue by Number / ID, Load Cue by Name, and Load Selected / Next / Previous Cue, with a Force Cut option (Mitti 3.0.0)
+- Actions: Force Cut option for Jump to Cue and Jump to Previous / Next / Selected Cue (Mitti 3.0.0)
+- Actions, feedbacks, variables and presets: Audio Countdown mute / unmute / toggle and its status (Mitti 3.0.0)
 - Actions, feedbacks and variables: Preserve Pitch, Flip Horizontally and Flip Vertically for a cue (Mitti 3.0.0)
 - Presets: Load Previous / Next / Selected Cue, Load Cue by ID / Name, and Preserve Pitch and Flip buttons for the current cue
 - Variables: `cueTimeLeft_total_seconds`, `cueTimeElapsed_total_seconds` and `currentCueTRT_total_seconds` expose the total seconds for calculations and progress displays

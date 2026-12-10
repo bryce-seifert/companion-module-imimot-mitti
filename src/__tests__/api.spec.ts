@@ -122,10 +122,21 @@ describe('player messages', () => {
 		receive(api, '/mitti/togglePlay', 0)
 		receive(api, '/mitti/toggleVideoOutputs', 1)
 		receive(api, '/mitti/toggleAudio', 0)
+		receive(api, '/mitti/toggleAudioCountdown', 1)
 		await flush()
 
-		expect(variablesSet(fake)).toEqual({ playStatus: 'Paused', video_outputs: 'Active', audio_outputs: 'Off' })
-		expect(fake.states).toMatchObject({ playing: 'Paused', videoOutputs: true, audioOutputs: false })
+		expect(variablesSet(fake)).toEqual({
+			playStatus: 'Paused',
+			video_outputs: 'Active',
+			audio_outputs: 'Off',
+			audio_countdown: 'Active',
+		})
+		expect(fake.states).toMatchObject({
+			playing: 'Paused',
+			videoOutputs: true,
+			audioOutputs: false,
+			audioCountdown: true,
+		})
 	})
 
 	test('the current cue volume does not overwrite the current cue name', async () => {

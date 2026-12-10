@@ -89,7 +89,7 @@ describe('presets', () => {
 		])
 		expect(feedbackOf('loopOn')).toEqual([])
 		expect(feedbackOf('loopOff')).toEqual([])
-		for (const id of ['videoOutputs', 'audioOutputs']) {
+		for (const id of ['videoOutputs', 'audioOutputs', 'audioCountdown']) {
 			const on = { feedbackId: id, options: {}, isInverted: false }
 			const off = { feedbackId: id, options: {}, isInverted: true }
 			expect(feedbackOf(`${id}Active`)).toEqual([on, off])
@@ -209,19 +209,46 @@ describe('actions', () => {
 		],
 		['playlistLoop', {}, ['/mitti/toggleLoop', '/mitti/loopOn', '/mitti/loopOff']],
 		['audioOutputs', {}, ['/mitti/toggleAudio', '/mitti/unmuteAudio', '/mitti/muteAudio']],
+		['audioCountdown', {}, ['/mitti/toggleAudioCountdown', '/mitti/unmuteAudioCountdown', '/mitti/muteAudioCountdown']],
 	])('%s sends the command for each state, and nothing for an unknown one', (actionId, options, addresses) => {
 		const sent = ['toggle', 'on', 'off'].map((state) => run(actionId, { ...options, state }).oscSend.mock.calls[0][2])
 		expect(sent).toEqual(addresses)
 		expect(run(actionId, { ...options, state: 'sideways' }).oscSend).not.toHaveBeenCalled()
 	})
 
+	test('load cue by name sends the name, with the force cut command when chosen', () => {
+		for (const [forceCut, address] of [
+			[false, '/mitti/loadCueWithName'],
+			[true, '/mitti/loadCueWithNameForceCut'],
+		] as const) {
+			expect(run('loadCueName', { string: 'Opening Film', forceCut }).oscSend).toHaveBeenCalledWith(
+				'10.0.0.2',
+				51000,
+				address,
+				[{ type: 's', value: 'Opening Film' }],
+			)
+		}
+	})
+
 	test.each([
-		['loadCueID', 'cuenumber', 'ab12', '/mitti/loadCueWithCueIDForceCut', 'AB12'],
-		['loadCueName', 'string', 'Opening Film', '/mitti/loadCueWithNameForceCut', 'Opening Film'],
-	])('%s sends the force cut command when chosen', (actionId, field, value, address, sent) => {
-		expect(run(actionId, { [field]: value, forceCut: true }).oscSend).toHaveBeenCalledWith('10.0.0.2', 51000, address, [
-			{ type: 's', value: sent },
-		])
+		['loadCueID', { cuenumber: 'ab12' }, '/mitti/AB12/load', '/mitti/AB12/loadForceCut'],
+		['loadSelectedCue', {}, '/mitti/selected/load', '/mitti/selected/loadForceCut'],
+		['loadNextCue', {}, '/mitti/next/load', '/mitti/next/loadForceCut'],
+		['loadPrevCue', {}, '/mitti/previous/load', '/mitti/previous/loadForceCut'],
+		['jump_cue', { cuenumber: 'ab12' }, '/mitti/AB12/jump', '/mitti/AB12/jumpForceCut'],
+		['jump_cue', { cuenumber: 'next' }, '/mitti/next/jump', '/mitti/next/jumpForceCut'],
+		['jump_prev', {}, '/mitti/jumpToPrevCue', '/mitti/previous/jumpForceCut'],
+		['jump_next', {}, '/mitti/jumpToNextCue', '/mitti/next/jumpForceCut'],
+		['jump_selected', {}, '/mitti/jumpToSelectedCue', '/mitti/selected/jumpForceCut'],
+		['play_select', {}, '/mitti/playSelectedCue', '/mitti/playSelectedCueForceCut'],
+	])('%s sends the force cut command only when chosen', (actionId, options, address, forceCutAddress) => {
+		expect(run(actionId, { ...options, forceCut: false }).oscSend).toHaveBeenCalledWith('10.0.0.2', 51000, address, [])
+		expect(run(actionId, { ...options, forceCut: true }).oscSend).toHaveBeenCalledWith(
+			'10.0.0.2',
+			51000,
+			forceCutAddress,
+			[],
+		)
 	})
 
 	describe('cue settings without toggle commands', () => {
@@ -263,14 +290,6 @@ describe('actions', () => {
 		})
 	})
 
-	test.each([
-		['loadSelectedCue', '/mitti/selected/load'],
-		['loadNextCue', '/mitti/next/load'],
-		['loadPrevCue', '/mitti/previous/load'],
-	])('%s loads the cue with the cue-level command', (actionId, address) => {
-		expect(run(actionId, {}).oscSend).toHaveBeenCalledWith('10.0.0.2', 51000, address, [])
-	})
-
 	test('goto end sends the chosen time, and nothing for an unknown one', () => {
 		expect(run('gotoEnd', { seconds: '20' }).oscSend.mock.calls[0][2]).toBe('/mitti/goto20')
 		expect(run('gotoEnd', { seconds: 10 }).oscSend.mock.calls[0][2]).toBe('/mitti/goto10')
@@ -289,7 +308,7 @@ describe('actions', () => {
 		['jump_cue', 'cuenumber', '/mitti/AB12/jump'],
 		['select_cue', 'cuenumber', '/mitti/AB12/select'],
 		['playCueName', 'string', '/mitti/playCueWithName'],
-		['loadCueID', 'cuenumber', '/mitti/loadCueWithCueID'],
+		['loadCueID', 'cuenumber', '/mitti/AB12/load'],
 		['loadCueName', 'string', '/mitti/loadCueWithName'],
 		['jumpCueName', 'string', '/mitti/jumpToCueWithName'],
 	])('%s requires a nonblank cue target', (actionId, field, address) => {

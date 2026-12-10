@@ -31,6 +31,7 @@ export interface MittiState {
 	timeRemaining?: number
 	videoOutputs?: boolean
 	audioOutputs?: boolean
+	audioCountdown?: boolean
 	inFromPlayheadEnabled?: boolean
 	outFromPlayheadEnabled?: boolean
 	currentCueVolume?: number
@@ -560,6 +561,11 @@ export class MittiApi {
 				this.self.states.audioOutputs = value == 1
 				this.setVariables({ audio_outputs: this.self.states.audioOutputs ? 'Active' : 'Off' })
 				this.checkFeedbacks('audioOutputs')
+				break
+			case 'toggleAudioCountdown':
+				this.self.states.audioCountdown = value == 1
+				this.setVariables({ audio_countdown: this.self.states.audioCountdown ? 'Active' : 'Off' })
+				this.checkFeedbacks('audioCountdown')
 				break
 			case 'inFromPlayheadEnabled':
 				this.self.states.inFromPlayheadEnabled = value == 1

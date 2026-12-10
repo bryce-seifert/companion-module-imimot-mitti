@@ -98,6 +98,11 @@ const StateFlagFeedbacks = {
 		description: 'Change style if the audio outputs are active',
 		state: 'audioOutputs',
 	},
+	audioCountdown: {
+		name: 'Audio Countdown Active',
+		description: 'Change style if the audio countdown is unmuted. Requires Mitti 3.0.0',
+		state: 'audioCountdown',
+	},
 	inFromPlayheadEnabled: {
 		name: 'Set In Available',
 		description: 'Change style if it is currently possible to use the "Set In from Playhead" action',
@@ -185,7 +190,7 @@ const FeedbackGroups: DefinitionGroups<FeedbackId> = [
 		],
 	],
 	['Playhead', ['inFromPlayheadEnabled', 'outFromPlayheadEnabled']],
-	['Outputs', ['videoOutputs', 'audioOutputs']],
+	['Outputs', ['videoOutputs', 'audioOutputs', 'audioCountdown']],
 ]
 
 export const FeedbackGroupOrder: readonly FeedbackId[] = FeedbackGroups.flatMap(([, ids]) => ids)

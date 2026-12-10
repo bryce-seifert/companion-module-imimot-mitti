@@ -212,18 +212,18 @@ const PrimarySections: PresetSection[] = [
 						name: 'Jump to Previous Cue',
 						lines: ['Jump Cue', 'Previous'],
 						icon: 'previous',
-						down: [{ actionId: 'jump_prev', options: {} }],
+						down: [{ actionId: 'jump_prev', options: { forceCut: false } }],
 					}),
 					jumpNext: button({
 						name: 'Jump to Next Cue',
 						lines: ['Jump Cue', 'Next'],
 						icon: 'next',
-						down: [{ actionId: 'jump_next', options: {} }],
+						down: [{ actionId: 'jump_next', options: { forceCut: false } }],
 					}),
 					jumpSelected: button({
 						name: 'Jump to Selected Cue',
 						lines: ['Jump', 'Selected'],
-						down: [{ actionId: 'jump_selected', options: {} }],
+						down: [{ actionId: 'jump_selected', options: { forceCut: false } }],
 					}),
 					selectPrevious: button({
 						name: 'Select Previous Cue',
@@ -244,17 +244,17 @@ const PrimarySections: PresetSection[] = [
 					loadPrevious: button({
 						name: 'Load Previous Cue',
 						lines: ['Load', 'Previous'],
-						down: [{ actionId: 'loadPrevCue', options: {} }],
+						down: [{ actionId: 'loadPrevCue', options: { forceCut: false } }],
 					}),
 					loadNext: button({
 						name: 'Load Next Cue',
 						lines: ['Load', 'Next'],
-						down: [{ actionId: 'loadNextCue', options: {} }],
+						down: [{ actionId: 'loadNextCue', options: { forceCut: false } }],
 					}),
 					loadSelected: button({
 						name: 'Load Selected Cue',
 						lines: ['Load', 'Selected'],
-						down: [{ actionId: 'loadSelectedCue', options: {} }],
+						down: [{ actionId: 'loadSelectedCue', options: { forceCut: false } }],
 					}),
 				},
 			},
@@ -355,12 +355,12 @@ const PrimarySections: PresetSection[] = [
 					jumpPreviousText: button({
 						name: 'Jump to Previous Cue',
 						lines: ['Jump', 'Previous'],
-						down: [{ actionId: 'jump_prev', options: {} }],
+						down: [{ actionId: 'jump_prev', options: { forceCut: false } }],
 					}),
 					jumpNextText: button({
 						name: 'Jump to Next Cue',
 						lines: ['Jump', 'Next'],
-						down: [{ actionId: 'jump_next', options: {} }],
+						down: [{ actionId: 'jump_next', options: { forceCut: false } }],
 					}),
 				},
 			},
@@ -669,7 +669,7 @@ const ConfigureCueTargetGroup: PresetGroup = {
 		}),
 		jumpToSpecificCue: cueTargetButton('Jump to Cue by ID', 'Jump by ID', {
 			actionId: 'jump_cue',
-			options: { cuenumber: cueTarget },
+			options: { cuenumber: cueTarget, forceCut: false },
 		}),
 		selectCue: cueTargetButton('Select Cue by ID', 'Select by ID', {
 			actionId: 'select_cue',
@@ -765,6 +765,27 @@ const OutputsSection: PresetSection = {
 					action: 'audioOutputs',
 					forCurrentCue: false,
 					state: outputState('audioOutputs'),
+					statusOnly: true,
+				}),
+			},
+		},
+		{
+			id: 'audioCountdown',
+			name: 'Audio Countdown',
+			presets: {
+				audioCountdownActive: button({
+					name: 'Audio Countdown - Status / Toggle',
+					lines: ['Countdown', '$(mitti:audio_countdown)'],
+					down: [{ actionId: 'audioCountdown', options: { state: 'toggle' } }],
+					feedbacks: [outputState('audioCountdown')(false), outputState('audioCountdown')(true)],
+				}),
+				...settingButtons({
+					ids: { on: 'audioCountdownOn', off: 'audioCountdownOff' },
+					name: 'Audio Countdown',
+					subject: ['Countdown'],
+					action: 'audioCountdown',
+					forCurrentCue: false,
+					state: outputState('audioCountdown'),
 					statusOnly: true,
 				}),
 			},
