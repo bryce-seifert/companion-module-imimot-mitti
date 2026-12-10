@@ -8,39 +8,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Actions: Load Cue by Number / ID, Load Cue by Name, and Load Selected / Next / Previous Cue, with a Force Cut option (Mitti 3.0.0)
-- Actions: Force Cut option for Jump to Cue and Jump to Previous / Next / Selected Cue (Mitti 3.0.0)
-- Actions, feedbacks, variables and presets: Audio Countdown mute / unmute / toggle and its status (Mitti 3.0.0)
-- Actions, feedbacks and variables: Preserve Pitch, Flip Horizontally and Flip Vertically for a cue (Mitti 3.0.0)
-- Presets: Load Previous / Next / Selected Cue, Load Cue by ID / Name, and Preserve Pitch and Flip buttons for the current cue
-- Variables: `cueTimeLeft_total_seconds`, `cueTimeElapsed_total_seconds` and `currentCueTRT_total_seconds` expose the total seconds for calculations and progress displays
+- Support for Mitti 3:
+  - Action: Load Cue by Number / ID
+  - Action: Load Cue by Name
+  - Action: Load Selected Cue
+  - Action: Load Next Cue
+  - Action: Load Previous Cue
+  - Action: Audio Countdown
+  - Action: Preserve Pitch
+  - Action: Flip Horizontally
+  - Action: Flip Vertically
+  - Feedback: Audio Countdown Active
+  - Feedback: Preserve Pitch Enabled
+  - Feedback: Flipped Horizontally
+  - Feedback: Flipped Vertically
+  - Variable: `audio_countdown`
+  - Variables: `currentCuePreservePitch`, `currentCueFlipH` and `currentCueFlipV`
+  - Force Cut option for the Load actions, Jump to Cue and Jump to Previous / Next / Selected Cue
+  - Presets for loading cues, the Audio Countdown, Preserve Pitch and Flip
+- Variables: `cueTimeLeft_total_seconds`, `cueTimeElapsed_total_seconds` and `currentCueTRT_total_seconds`, for calculations and progress bars
 
 ### Changed
 
-- Requires Companion v5.0.0 or newer, or Buttons v1.8.0 or newer
-- Any action or feedback field can now be driven by an expression
-- Actions and feedbacks are now named by group (eg "Transport - Play", "Cue Settings - Loop Enabled") and listed in a logical order
-- Separate On / Off / Toggle actions are now one action with a State option, and Goto 30 / 20 / 10 is now Goto End with a time option. Existing buttons are converted automatically.
-- Presets: Redesigned to be consistent and easier to read.
-- Config: Feedback Port is now a number field. Existing values are converted automatically.
-- Action: Play cue at index now uses a number field for the cue index. Existing values, including variables, are converted automatically.
-- Play Selected Cue, Play Cue by Number / ID and Jump to Previous / Next / Selected Cue send Mitti's cue-level commands (eg `/mitti/selected/play`)
-- Variable: `currentCueAudio` now reports "Muted" / "Unmuted" instead of "Off" / "On"
-- Variable and feedback updates from Mitti are now batched, and unchanged values are no longer resent
+- Requires Companion 5.0.0 or newer, or Buttons 1.8.0 or newer
+- Any action or feedback option can now use an expression
+- Actions and feedbacks are named by group (eg "Transport - Play") and listed in a logical order
+- On / Off / Toggle actions are combined into one action with a State option. Existing buttons are updated automatically
+- Goto 30 / 20 / 10 are combined into one Goto End action with a time option. Existing buttons are updated automatically
+- Presets redesigned to be consistent and easier to read
+- Config: Feedback Port is now a number field. Existing values are converted automatically
+- Action: Play Cue at Index now uses a number field. Existing values, including variables, are converted automatically
+- Play Selected Cue, Play Cue by Number / ID and the Jump actions use Mitti's newer cue commands (eg `/mitti/selected/play`)
+- Variable: `currentCueAudio` shows "Muted" / "Unmuted" instead of "Off" / "On"
+- Updates from Mitti are batched, and unchanged values are no longer resent
 - Module rewritten in TypeScript
 
 ### Fixed
 
-- Deleted or renumbered cues no longer leave stale variables or presets
-- Cue setting, volume and speed changes from the connection now update the variables and feedbacks
-- Presets: Off buttons no longer highlight before feedback has established their state
-- Presets: Register feedback definitions before presets to avoid unknown feedback warnings on startup
-- Config: Changing the IP address to an invalid value now disconnects, instead of continuing to use the previous address
-- Feedback messages with unexpected cue names can no longer corrupt module state
-- Feedback: Time Remaining on Playing Cue was incorrect for cues longer than one hour
-- Variable: `cueTimeElapsed` showed the minutes in place of the hours for cues longer than one hour
+- Deleted or renumbered cues no longer leave old variables or presets behind
+- Changing a cue's settings, volume or speed from Companion now updates its variables and feedbacks
+- Feedback: Time Remaining on Playing Cue was wrong for cues longer than an hour
+- Variable: `cueTimeElapsed` showed the minutes in place of the hours for cues longer than an hour
 - Variable: `currentCueName` could be overwritten by the current cue's volume
+- Presets: Off buttons no longer light up before Mitti has reported their state
+- Presets: No more unknown feedback warnings on startup
 - Presets: Play Cue by ID no longer lists the "current", "previous" and "next" cues
+- Config: Changing the IP address to an invalid one now disconnects, instead of staying connected to the old address
+- Unexpected cue names from Mitti can no longer corrupt the module's state
 
 ## [3.10.2] - 2025-12-07
 
