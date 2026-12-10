@@ -216,6 +216,21 @@ describe('actions', () => {
 		expect(run(actionId, { ...options, state: 'sideways' }).oscSend).not.toHaveBeenCalled()
 	})
 
+	test('play cue by ID uses the cue-level play, and the master command for a force cut', () => {
+		expect(run('play_cue', { cuenumber: 'ab12', forceCut: false }).oscSend).toHaveBeenCalledWith(
+			'10.0.0.2',
+			51000,
+			'/mitti/AB12/play',
+			[],
+		)
+		expect(run('play_cue', { cuenumber: 'ab12', forceCut: true }).oscSend).toHaveBeenCalledWith(
+			'10.0.0.2',
+			51000,
+			'/mitti/playCueWithCueIDForceCut',
+			[{ type: 's', value: 'AB12' }],
+		)
+	})
+
 	test('load cue by name sends the name, with the force cut command when chosen', () => {
 		for (const [forceCut, address] of [
 			[false, '/mitti/loadCueWithName'],
@@ -237,10 +252,10 @@ describe('actions', () => {
 		['loadPrevCue', {}, '/mitti/previous/load', '/mitti/previous/loadForceCut'],
 		['jump_cue', { cuenumber: 'ab12' }, '/mitti/AB12/jump', '/mitti/AB12/jumpForceCut'],
 		['jump_cue', { cuenumber: 'next' }, '/mitti/next/jump', '/mitti/next/jumpForceCut'],
-		['jump_prev', {}, '/mitti/jumpToPrevCue', '/mitti/previous/jumpForceCut'],
-		['jump_next', {}, '/mitti/jumpToNextCue', '/mitti/next/jumpForceCut'],
-		['jump_selected', {}, '/mitti/jumpToSelectedCue', '/mitti/selected/jumpForceCut'],
-		['play_select', {}, '/mitti/playSelectedCue', '/mitti/playSelectedCueForceCut'],
+		['jump_prev', {}, '/mitti/previous/jump', '/mitti/previous/jumpForceCut'],
+		['jump_next', {}, '/mitti/next/jump', '/mitti/next/jumpForceCut'],
+		['jump_selected', {}, '/mitti/selected/jump', '/mitti/selected/jumpForceCut'],
+		['play_select', {}, '/mitti/selected/play', '/mitti/playSelectedCueForceCut'],
 	])('%s sends the force cut command only when chosen', (actionId, options, address, forceCutAddress) => {
 		expect(run(actionId, { ...options, forceCut: false }).oscSend).toHaveBeenCalledWith('10.0.0.2', 51000, address, [])
 		expect(run(actionId, { ...options, forceCut: true }).oscSend).toHaveBeenCalledWith(
@@ -304,7 +319,7 @@ describe('actions', () => {
 	})
 
 	test.each([
-		['play_cue', 'cuenumber', '/mitti/playCueWithCueID'],
+		['play_cue', 'cuenumber', '/mitti/AB12/play'],
 		['jump_cue', 'cuenumber', '/mitti/AB12/jump'],
 		['select_cue', 'cuenumber', '/mitti/AB12/select'],
 		['playCueName', 'string', '/mitti/playCueWithName'],

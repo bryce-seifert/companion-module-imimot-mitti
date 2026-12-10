@@ -27,6 +27,7 @@ const SimpleActions = {
 	stop: { name: 'Pause', command: 'stop' },
 	panic: { name: 'Panic', command: 'panic' },
 	rewind: { name: 'Rewind', command: 'rewind' },
+	// `previous/select` and `next/select` move from the current cue rather than the selected one
 	select_prev: { name: 'Select Previous Cue', command: 'selectPrevCue' },
 	select_next: { name: 'Select Next Cue', command: 'selectNextCue' },
 	resendOSCFeedback: { name: 'Resend OSC Feedback', command: 'resendOSCFeedback' },
@@ -46,10 +47,11 @@ interface ForceCutAction extends CommandAction {
 	forceCutCommand: string
 }
 
-// Actions with only a Force Cut option, which sends `forceCutCommand` instead of `command`
+// Actions with only a Force Cut option, which sends `forceCutCommand` instead of `command`.
+// Imimot prefers the cue-level `<cue>/<command>` form over the older master commands
 const ForceCutActions = {
-	play_select: { name: 'Play Selected Cue', command: 'playSelectedCue', forceCutCommand: 'playSelectedCueForceCut' },
-	// Mitti has no master command to load, or to jump with a force cut, so these use the cue-level ones
+	// Mitti 2 has no `selected/playForceCut`
+	play_select: { name: 'Play Selected Cue', command: 'selected/play', forceCutCommand: 'playSelectedCueForceCut' },
 	loadSelectedCue: {
 		name: 'Load Selected Cue',
 		description: 'Requires Mitti 3.0.0',
@@ -71,19 +73,19 @@ const ForceCutActions = {
 	jump_prev: {
 		name: 'Jump to Previous Cue',
 		description: 'Force Cut requires Mitti 3.0.0',
-		command: 'jumpToPrevCue',
+		command: 'previous/jump',
 		forceCutCommand: 'previous/jumpForceCut',
 	},
 	jump_next: {
 		name: 'Jump to Next Cue',
 		description: 'Force Cut requires Mitti 3.0.0',
-		command: 'jumpToNextCue',
+		command: 'next/jump',
 		forceCutCommand: 'next/jumpForceCut',
 	},
 	jump_selected: {
 		name: 'Jump to Selected Cue',
 		description: 'Force Cut requires Mitti 3.0.0',
-		command: 'jumpToSelectedCue',
+		command: 'selected/jump',
 		forceCutCommand: 'selected/jumpForceCut',
 	},
 } as const satisfies Record<string, ForceCutAction>
@@ -500,10 +502,11 @@ export function getActions(self: MittiInstance): CompanionActionDefinitions<Acti
 				callback: (action) => {
 					const cueID = conformCueID(action.options.cuenumber)
 					if (!cueID) return
+					// Mitti 2 has no `<cue>/playForceCut`
 					if (action.options.forceCut) {
-						self.api.sendValue(`playCueWithCueIDForceCut`, cueID, 's')
+						self.api.sendValue('playCueWithCueIDForceCut', cueID, 's')
 					} else {
-						self.api.sendValue(`playCueWithCueID`, cueID, 's')
+						self.api.sendCommand(`${cueID}/play`)
 					}
 				},
 			},

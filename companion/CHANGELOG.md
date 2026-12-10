@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Presets: Redesigned to be consistent and easier to read.
 - Config: Feedback Port is now a number field. Existing values are converted automatically.
 - Action: Play cue at index now uses a number field for the cue index. Existing values, including variables, are converted automatically.
+- Play Selected Cue, Play Cue by Number / ID and Jump to Previous / Next / Selected Cue send Mitti's cue-level commands (eg `/mitti/selected/play`)
 - Variable: `currentCueAudio` now reports "Muted" / "Unmuted" instead of "Off" / "On"
 - Variable and feedback updates from Mitti are now batched, and unchanged values are no longer resent
 - Module rewritten in TypeScript
