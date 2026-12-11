@@ -4,7 +4,7 @@ All notable changes to this module are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.0.0-beta.1] - Unreleased
+## [4.0.0-beta.2] - Unreleased
 
 ### Added
 
@@ -14,11 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Action: Load Selected Cue
   - Action: Load Next Cue
   - Action: Load Previous Cue
-  - Action: Audio Countdown
+  - Action: Audio Countdown (requires Mitti 3.0.3)
   - Action: Preserve Pitch
   - Action: Flip Horizontally
   - Action: Flip Vertically
-  - Feedback: Audio Countdown Active
+  - Feedback: Audio Countdown Active (requires Mitti 3.0.3)
   - Feedback: Preserve Pitch Enabled
   - Feedback: Flipped Horizontally
   - Feedback: Flipped Vertically
@@ -42,6 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Variable: `currentCueAudio` shows "Muted" / "Unmuted" instead of "Off" / "On"
 - Updates from Mitti are batched, and unchanged values are no longer resent
 - Module rewritten in TypeScript
+- Action and presets: Transition on Play notes that it isn't available in Mitti 3, which sets transitions per cue
 
 ### Fixed
 
