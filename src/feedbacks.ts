@@ -100,7 +100,7 @@ const StateFlagFeedbacks = {
 	},
 	audioCountdown: {
 		name: 'Audio Countdown Active',
-		description: 'Change style if the audio countdown is unmuted. Requires Mitti 3.0.0',
+		description: 'Change style if the audio countdown is unmuted. Requires Mitti 3.0.3',
 		state: 'audioCountdown',
 	},
 	inFromPlayheadEnabled: {

@@ -132,6 +132,7 @@ const StateActions = {
 	playlistLoop: { name: 'Loop', commands: { toggle: 'toggleLoop', on: 'loopOn', off: 'loopOff' } },
 	playlistTransition: {
 		name: 'Transition on Play',
+		description: 'Not available in Mitti 3, which sets transitions per cue',
 		commands: { toggle: 'toggleTransitionOnPlay', on: 'transitionOnPlayOn', off: 'transitionOnPlayOff' },
 	},
 	videoOutputs: {
@@ -147,7 +148,7 @@ const StateActions = {
 	},
 	audioCountdown: {
 		name: 'Audio Countdown',
-		description: 'Requires Mitti 3.0.0',
+		description: 'Requires Mitti 3.0.3',
 		commands: { toggle: 'toggleAudioCountdown', on: 'unmuteAudioCountdown', off: 'muteAudioCountdown' },
 		labels: Mute,
 	},

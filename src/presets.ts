@@ -708,6 +708,7 @@ const PlaylistSetupSection: PresetSection = {
 		{
 			id: 'playlistTransitionOnPlay',
 			name: 'Transition on Play',
+			description: 'Not available in Mitti 3, which sets transitions per cue',
 			presets: {
 				...settingButtons({
 					ids: { toggle: 'toggleTransitionOnPlay', on: 'transitionOnPlayOn', off: 'transitionOnPlayOff' },
